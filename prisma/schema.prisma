@@ -1,0 +1,135 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model Project {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  color       String   @default("#8b5cf6")
+  progress    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tasks       Task[]
+  members     User[]   @relation("ProjectMembers")
+  sprints     Sprint[]
+
+  columns Column[]
+}
+
+model Sprint {
+  id          String   @id @default(uuid())
+  name        String   // "Спринт 4"
+  startDate   DateTime
+  endDate     DateTime
+  isActive    Boolean  @default(false)
+
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+
+  tasks       Task[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?  @db.Text
+  status      TaskStatus @default(TODO)
+  priority    Priority   @default(MEDIUM)
+  progress    Int        @default(0)
+  dueDate     DateTime?
+  order       Int        // Для сортировки в колонке
+
+  tags        String[]
+
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+
+  sprintId    String?
+  sprint      Sprint?  @relation(fields: [sprintId], references: [id])
+
+  columnId    String
+  column      Column   @relation(fields: [columnId], references: [id])
+
+  assignees   User[]   @relation("TaskAssignees")
+  comments    Comment[]
+  attachments Attachment[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Column {
+  id        String   @id @default(uuid())
+  title     String   // "К выполнению", "В работе"...
+  color     String   @default("#3b82f6")
+  order     Int
+
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id])
+
+  tasks     Task[]
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String?
+  avatarUrl String?
+  role      UserRole  @default(MEMBER)
+
+  projects  Project[] @relation("ProjectMembers")
+  assignedTasks Task[] @relation("TaskAssignees")
+  comments  Comment[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id])
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+}
+
+model Attachment {
+  id        String   @id @default(uuid())
+  name      String
+  url       String
+  type      String
+
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id])
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  MEMBER
+}
