@@ -54,10 +54,10 @@ export default defineConfig([
         {
           default: "disallow",
           rules: [
-            { from: "app", allow: ["widgets", "features", "shared"] },
-            { from: "widgets", allow: ["features", "entities", "shared"] },
-            { from: "features", allow: ["entities", "shared"] },
-            { from: "entities", allow: ["shared"] },
+            { from: "app", allow: ["app", "widgets", "features", "shared"] },
+            { from: "widgets", allow: ["widgets", "features", "entities", "shared"] },
+            { from: "features", allow: ["features", "entities", "shared"] },
+            { from: "entities", allow: ["entities", "shared"] },
             { from: "shared", allow: ["shared"] },
           ],
         },
